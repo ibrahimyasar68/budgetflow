@@ -36,15 +36,38 @@ class AdService {
   InterstitialAd? _interstitialAd;
   bool _interstitialLoading = false;
 
-  // Release: AdMob panelindeki gerçek birimler. Debug: Google'ın test
-  // birimleri — geliştirme sırasında gerçek reklam istenmez.
-  static const String bannerAdUnitId = kReleaseMode
-      ? 'ca-app-pub-2349446548941129/1913235472'
-      : 'ca-app-pub-3940256099942544/9214589741';
+  // Reklam birimleri platforma göre ayrıdır: bir platformun kimliği diğerinde
+  // dolmaz. Release'te AdMob panelindeki gerçek birimler, debug'da Google'ın
+  // test birimleri kullanılır — geliştirme sırasında gerçek reklam istenmez.
+  //
+  // TODO(ios): AdMob'da henüz iOS uygulaması yok. Oluşturulduğunda buradaki
+  // iOS release birimleri gerçek kimliklerle değiştirilmeli; o zamana kadar
+  // iOS release derlemesi de test reklamı gösterir (gelir getirmez).
+  static const String _androidReleaseBanner =
+      'ca-app-pub-2349446548941129/1913235472';
+  static const String _androidReleaseInterstitial =
+      'ca-app-pub-2349446548941129/6568007800';
 
-  static const String _interstitialAdUnitId = kReleaseMode
-      ? 'ca-app-pub-2349446548941129/6568007800'
-      : 'ca-app-pub-3940256099942544/1033173712';
+  static const String _androidTestBanner =
+      'ca-app-pub-3940256099942544/9214589741';
+  static const String _androidTestInterstitial =
+      'ca-app-pub-3940256099942544/1033173712';
+
+  static const String _iosTestBanner = 'ca-app-pub-3940256099942544/2934735716';
+  static const String _iosTestInterstitial =
+      'ca-app-pub-3940256099942544/4411468910';
+
+  static bool get _isIOS => defaultTargetPlatform == TargetPlatform.iOS;
+
+  static String get bannerAdUnitId {
+    if (_isIOS) return _iosTestBanner;
+    return kReleaseMode ? _androidReleaseBanner : _androidTestBanner;
+  }
+
+  static String get _interstitialAdUnitId {
+    if (_isIOS) return _iosTestInterstitial;
+    return kReleaseMode ? _androidReleaseInterstitial : _androidTestInterstitial;
+  }
 
   /// Gerçek reklam birimleriyle test edilen cihazların reklam kimlikleri.
   ///

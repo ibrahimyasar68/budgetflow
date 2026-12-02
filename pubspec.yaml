@@ -55,8 +55,16 @@ dev_dependencies:
  
 flutter_launcher_icons:
   android: true
-  ios: false
+  ios: true
   image_path: "assets/icon/app_icon.png"
+  # iOS ikonlarında alfa kanalı olamaz (App Store reddeder). app_icon.png'nin
+  # köşeleri saydam, alt bandı ise yarı saydam (alfa 220); remove_alpha_ios
+  # bunları siyaha bindirip köşeleri ve gölgeyi karartıyor. Bunun yerine
+  # görselin kendi dikey degradesine bindirilmiş, alfasız bir kopya kullanılır.
+  # Bu iki kaynak docs/branding altında: yalnızca ikon üretiminde kullanılıyor,
+  # uygulamaya paketlenmeleri gereksiz. docs/branding/app_icon_source.png ise
+  # görselin etiketsiz, dokunulmamış hali (yedek).
+  image_path_ios: "docs/branding/app_icon_ios.png"
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -70,6 +78,14 @@ flutter_launcher_icons:
 
 # The following section is specific to Flutter packages.
 flutter:
+
+  # iOS: google_mobile_ads CocoaPods ile geliyor, bağımlılığı olan
+  # webview_flutter_wkwebview ise Swift Package Manager ile. İkisi bir arada
+  # "dependency conflict" verip pod install'ı düşürüyor. SPM'i yalnızca bu
+  # projede kapatmak çakışmayı çözer (global flutter ayarına dokunmaz).
+  # google_mobile_ads SPM'e geçince bu satır kaldırılabilir.
+  config:
+    enable-swift-package-manager: false
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
