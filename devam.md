@@ -1,27 +1,67 @@
 # BudgetFlow — Devam Notu
 
-Proje: `~/Desktop/calismalar/yayim/budgetflow` (Flutter, Android; kişisel gelir/gider takip uygulaması, tüm veri cihazda SQLite). Arayüz Türkçe, para birimi ₺, font Manrope, tema indigo-mor (#6C5CE7).
+Proje: `~/Desktop/budgetflow` (Flutter; **Android + iOS**, web iskeleti de duruyor. Kişisel gelir/gider takip uygulaması, tüm veri cihazda SQLite). Arayüz Türkçe, para birimi ₺, font Manrope, tema indigo-mor (#6C5CE7).
 
-## Güncel durum (2026-09-17)
+> Proje eskiden `~/Desktop/calismalar/yayim/budgetflow` altındaydı. Taşındı; eski yolu referans alan her şey (VS Code ayarları, git worktree kayıtları) geçersiz.
+
+## Güncel durum (2026-12-02)
 
 - **Play üretim:** **14 (1.6.1) yayında, %100** (2026-09-17'de gönderildi, aşamalı sunum yapılmadan doğrudan %100). 13 (1.6.0) ve 12 (1.5.1) sürümlerinin yerini aldı; tüm kullanıcılar reklamlı sürüme geçiyor.
+- **Yayınlanmamış iş var:** `ios-platformu-ve-temizlik` dalında 5 commit duruyor (iOS platformu, ikon etiketi, derleme zinciri yükseltmesi, temizlik). `main`'e birleştirilmedi, push edilmedi. Birleştirme: `git checkout main && git merge --ff-only ios-platformu-ve-temizlik`.
+- **Flutter 3.47.9** (stable, 2026-10-29). Yükseltme Android derleme zincirini kırdı, düzeltildi — ayrıntı aşağıda *Derleme zinciri*.
 - Gönderimde çıkan iki bildirim beklenen türdendi: AD_ID hatası → **"İzin olmadan yayınla"**, kod gösterme dosyası uyarısı → yok sayıldı (ikisi de aşağıda *Play Console* bölümünde).
 - **Sürüm tek kaynağı:** `pubspec.yaml` → **`1.6.1+14`**. 14 yüklendi → sıradaki versionCode **15**.
-- **AAB:** ana klasörde `build/app/outputs/bundle/release/app-release.aab` — **1.6.1 / 14**, 52,9 MB, yüklendi.
+- **AAB:** 1.6.1 / 14 (52,9 MB) Play'e yüklendi, ama **yerel kopyası artık yok** — temizlikte `build/` silindi. Gerekirse `flutter build appbundle --release` ile yeniden üretilir (derleme zinciri değiştiği için bu, henüz denenmemiş bir yol).
 - **Kaynak kodu:** https://github.com/ibrahimyasar68/budgetflow (**public**). Yerel `main` GitHub ile eşit (2026-09-17); 1.6.1 kodu `c71fcdf`.
 - **Gizlilik politikası:** https://ibrahimyasar68.github.io/budgetflow-privacy/ — AdMob bölümü eklenmiş sürüm yayında, `docs/privacy/index.html` ile birebir aynı.
 - **Hedeflenen ülkeler:** Azerbaycan, Türkiye, Türkmenistan.
 - **Gerçek cihaz testi (2026-08-26):** Samsung SM-A720F (Android 8.0, arm64) üzerinde 1.6.0 **release** derlemesi denendi. Banner ve dört kayıtta bir geçiş reklamı ikisi de **"Test Reklamı"** etiketiyle geldi, logcat *"This request is sent from a test device"* dedi; çökme/ANR yok. Cihaz kimliği `AdService.testDeviceIds`'e yazıldı.
 - **1.6.1 doğrulaması:** Android 16 emülatöründe (1080×1920, 3 düğmeli gezinme) gezinme çubuğu düzeltmesi, Gider varsayılanı ve Ayarlar'da çıkış öğesinin olmaması ekranda kontrol edildi. Gerçek cihazda (A7, Android 8) 1.6.1 ayrıca denenmedi.
+- **iOS (yeni, 2026-12-02):** `ios/` klasörü oluşturuldu, bundle kimliği Android'le aynı — `com.ibrahimyasar.budgetflow`. iPhone 17e / iOS 27.2 simülatöründe çalıştığı doğrulandı: Türkçe arayüz, ₺ biçimlendirme, sqflite (şema v10), AdMob banner. **App Store'a gönderilmedi**, gerçek cihazda denenmedi. Eksikler aşağıda *iOS* bölümünde.
+- **Uygulama ikonu:** "IY Labs" etiketi eklendi (sağ altta hap rozet). **Android ikonları da değişti**, yani etiket bir sonraki Play sürümünde kullanıcılara yansıyacak.
 - **Sağlık:** `flutter analyze` temiz, `flutter test` **46/46**. DB şema sürümü **10**, yedek dosyası şeması **2**. targetSdk/compileSdk 36, minSdk 24.
+- **Klasör boyutu:** temizlik sonrası 4,7 GB → 78 MB (derleme çıktısı hariç).
 
 ## Sıradaki işler
 
 1. **1.6.1'i izle** (%100'de olduğu için geri dönüş ancak yeni sürümle olur): ilk günlerde Play vitals (çökme/ANR) ve AdMob doldurma oranı / gelir. Sorun çıkarsa hızlı düzeltme için sıradaki versionCode **15**.
    Bir sonraki gönderimde AD_ID hatası **çıkmamalı** — reklamsız sürüm artık üretimde etkin değil. Çıkarsa sebep kapalı/dahili test kanallarında hâlâ etkin olan eski reklamsız bir sürümdür: o kanalı duraklat ya da güncelle.
 2. **`app-ads.txt` kur.** Reklam birimi kimlikleri artık public repoda görünür; bu dosya envanteri sahte satıcılara karşı korur. Gerektirdiği: `ibrahimyasar68.github.io` adında **yeni bir repo** ve kökünde tek satırlık `app-ads.txt`. İçeriği AdMob → Uygulamalar → app-ads.txt altında hazır.
-3. **İsteğe bağlı — mağaza görsellerini yenile.** Kareler 1.5.x arayüzünden; ayrıntı aşağıda *Ekran görüntüleri* bölümünde.
-4. İstenirse fikir havuzundan bir sonraki tur.
+3. **Bekleyen dalı birleştir ve push et** (yukarıda *Güncel durum*). Birleşince `main` 1.6.1'den ileri gider ama Play'e bir şey gitmez — sıradaki gönderim versionCode 15 olur ve **yeni ikonu da götürür**.
+4. **iOS'a devam edilecekse** sıradaki adım AdMob'da iOS uygulaması açmak (aşağıda *iOS*). App Store yayını ayrı bir iş: Apple Developer üyeliği gerekiyor.
+5. **İsteğe bağlı — mağaza görsellerini yenile.** Kareler 1.5.x arayüzünden; ayrıntı aşağıda *Ekran görüntüleri* bölümünde.
+6. İstenirse fikir havuzundan bir sonraki tur.
+
+## Derleme zinciri
+
+Flutter 3.47.9'a geçince Android derlemesi `assembleDebug` daha başlamadan düştü: üç bileşen de artık desteklenen en düşük sürümün altındaydı. Hatalar **zincirleme** çıkıyor — Gradle düzeltilince AGP, o düzeltilince Kotlin. Hepsi bilerek **minimuma** çekildi (yayındaki uygulamada gereksiz risk alınmasın diye):
+
+| | Önce | Şimdi | Flutter'ın istediği |
+|---|---|---|---|
+| Gradle | 8.12 | **8.14.3** | ≥ 8.14 |
+| AGP | 8.9.1 | **8.11.1** | ≥ 8.11.1 |
+| Kotlin | 2.1.0 | **2.2.20** | ≥ 2.2.20 |
+
+Java 17, NDK 27.0.12077973 (jni paketi 28.2.13676358 istiyor — yalnızca uyarı, derleme geçiyor).
+
+Derlemede üç **"yakında desteği kalkacak"** uyarısı var: Gradle 9.1.0, AGP 9.0.1, Kotlin 2.3.20. Şimdilik engelleyici değil ama **bir sonraki Flutter güncellemesinde aynı duvara çarpılacak**.
+
+`android/gradle.properties`'teki `android.newDsl=false` ve `android.builtInKotlin=false` Flutter migratöründen geldi; AGP 9 uyarısını da susturuyorlar. Silinmemeli.
+
+## iOS
+
+Durum: **simülatörde çalışıyor, mağazaya hazır değil.**
+
+- `flutter build ios --simulator --debug` + `xcrun simctl install/launch` ile doğrulandı. `flutter run` yerine bu yol kullanıldı çünkü simülatör paneline cihaz izni verilmemişti.
+- Karşılama ekranını atlamak için DB'ye doğrudan yazılabiliyor: uygulama konteyneri `xcrun simctl get_app_container booted com.ibrahimyasar.budgetflow data` ile bulunur, DB `Documents/financeDb.db`'dedir. `settings` tablosuna `onboardingSeen='true'` yazıp uygulamayı yeniden başlat. (Simülatördeki DB'de doğrulama amaçlı üç demo kayıt bırakıldı.)
+
+**Eksikler — App Store'a çıkılacaksa:**
+
+1. **AdMob'da iOS uygulaması yok.** `Info.plist`'teki `GADApplicationIdentifier` ve `AdService`'teki iOS reklam birimleri şu an **Google'ın test kimlikleri** — iOS gelir getirmez. Kodda `TODO(ios)` olarak işaretli. Gerçek kimlikler alınınca üç yer değişecek: Info.plist + `_iosTestBanner`/`_iosTestInterstitial` karşılıkları.
+2. **Apple Developer Program üyeliği** (yıllık $99). Gerçek iPhone'da denemek için de şart; simülatör için gerekmiyor.
+3. **ATT (App Tracking Transparency)** — kişiselleştirilmiş reklam için Apple şart koşuyor: `NSUserTrackingUsageDescription` + izin akışı.
+4. **Gizlilik manifesti** (`PrivacyInfo.xcprivacy`) ve App Store listeleme metinleri.
+5. Hiç **release** iOS derlemesi (`flutter build ipa`) denenmedi.
 
 ## Kritik kurallar / tuzaklar
 
@@ -32,10 +72,25 @@ Proje: `~/Desktop/calismalar/yayim/budgetflow` (Flutter, Android; kişisel gelir
 - **Uygulama içi çıkış düğmesi yok** (1.6.1'de kaldırıldı). Android'de uygulamayı koddan kapatmak (`SystemNavigator.pop()`) önerilmiyor; geri eklenmemeli.
 - **Android 15+ kenardan kenara (edge-to-edge):** targetSdk ≥ 35 olduğu için Android 15+ cihazlarda uygulama sistem gezinme çubuğunun **altına** çizilir. `Scaffold.bottomNavigationBar`, `SafeArea` ve padding'siz `ListView` bunu kendisi hesaplar; **elle `padding` verilen `ListView`'ler ve modal bottom sheet'ler hesaplamaz**. Kural: böyle bir yerde alt boşluğa `MediaQuery.paddingOf(context).bottom` ekle (klavye açıkken 0 olur, çift boşluk yapmaz). 1.6.1'de düzeltilenler: `transaction_sheet.dart`, `about.dart`, `guide_page.dart`, `recurring_page.dart`, `budgets_page.dart`. Ana sayfa sekmeleri (işlemler/grafik/ayarlar) `bottomNavigationBar`'lı Scaffold içinde, onlara gerek yok. Android 8'deki A7'de görünmez — test için Android 15+ ve **3 düğmeli gezinme** şart.
 
+**iOS'a özgü**
+- **Swift Package Manager kapalı tutulmalı.** `google_mobile_ads` CocoaPods ile geliyor, bağımlılığı `webview_flutter_wkwebview` ise SPM ile; ikisi bir arada `pod install`'ı *"dependency conflict"* ile düşürüyor. `pubspec.yaml` → `flutter: config: enable-swift-package-manager: false` bunu çözüyor (global ayara dokunmadan). `google_mobile_ads` SPM'e geçerse kaldırılabilir. **Anahtarın yeri önemli:** `flutter:` altında doğrudan değil, `config:` altında.
+- **`GADApplicationIdentifier` olmadan uygulama açılışta çöker.** Info.plist'te geçerli bir değer şart; test kimliği bile olsa olmalı.
+- **Reklam birimi kimlikleri platforma özgü.** Android birimi iOS'ta dolmaz. `AdService` artık `defaultTargetPlatform` ile seçiyor — sabitler `const` olmaktan çıkıp getter oldu.
+- **`flutter create --platforms=ios .` yan etkileri:** şablon `test/widget_test.dart`'ı geri koyar (sayaç örneği, testi düşürür — silinmeli), `.metadata`'daki platform listesini yeniden yazıp **android ve web girdilerini düşürür** (geri kondu), `analysis_options.yaml`'a platform klasörü dışlamaları ekler, `android/gradle.properties`'e migratör bayrakları ekler.
+
+**Uygulama ikonu**
+- Kaynaklar: `assets/icon/app_icon.png` (etiketli, Android üretimi **ve** Hakkında ekranında çalışma anında kullanılıyor), `docs/branding/app_icon_ios.png` (alfasız, iOS üretimi), `docs/branding/app_icon_source.png` (etiketsiz özgün yedek).
+- **`assets:` bölümünde klasör değil tek dosya listeli.** `- assets/icon/` yazılırsa üretim kaynakları da uygulamaya paketlenir (~310 KB ölü ağırlık).
+- **iOS ikonlarında alfa kanalı olamaz** (App Store reddeder). `remove_alpha_ios: true` işe yaramıyor: görseli **siyaha** bindirip köşeleri ve dairenin gölgesini karartıyor. Ayrıca `app_icon.png`'nin alt turkuaz bandının alfası 255 değil **220** — naif düzleştirme bu bölgeyi saydam sanıp kenar rengini yanlış örnekler. Çözüm: görselin kendi dikey degradesine (üst `#0A4F77` → alt `#2DD2AF`) bindirilmiş alfasız kopya.
+- Etiket üslubu diğer IY Labs uygulamalarıyla hizalı: sağ altta hap rozet, zemin `#3A383F`, "IY" `#BFA9FC`, yazı Manrope ExtraBold. İkonu değiştirirsen `dart run flutter_launcher_icons` ile **her iki platformu** yeniden üret.
+
 **Depo ve imza**
 - Proje **public** (`github.com/ibrahimyasar68/budgetflow`). Güvenliği `.gitignore`'a bağlı: `android/app/upload-keystore.jks` (alias `upload`) ve parolaları düz metin tutan `android/key.properties` dışlanıyor. **Bu iki dosya asla commit edilmemeli** — bir kez girerse silinse bile git geçmişinde kalır.
 - **Git worktree'de release derlemesi çalışmaz:** `android/key.properties` ve `android/app/upload-keystore.jks` `android/.gitignore` kapsamında olduğu için worktree'ye kopyalanmaz, `flutter build apk --release` imzalama hatası verir. Ana checkout'tan elle kopyala; gitignore orada da geçerli, commit'e girmezler.
-- **VS Code'daki `flutter run` ana klasörü çalıştırır** (`~/Desktop/calismalar/yayim/budgetflow`, `main`, Pixel_6 emülatörü). Worktree'de yapılan değişiklik `main`'e aktarılmadan emülatörde görünmez. Akış: worktree dalında commit → ana klasörde `git merge --ff-only <dal>`.
+- **VS Code'daki `flutter run` ana klasörü çalıştırır** (`~/Desktop/budgetflow`, `main`, Pixel_6 emülatörü). Worktree'de yapılan değişiklik `main`'e aktarılmadan emülatörde görünmez. Akış: worktree dalında commit → ana klasörde `git merge --ff-only <dal>`.
+- **Worktree'leri işin bitince temizle.** `.claude/worktrees/` altında kalan bir worktree **2,2 GB** biriktirmişti (kendi `build/` klasörü). Proje taşınınca git kaydı eski yolu gösterdiği için worktree okunamaz hale de gelmişti. Temizlik: klasörü sil + `git worktree prune`.
+- **Derleme çıktısı ignore kapsamında mı, kontrol et.** `.gitignore`'daki `/build/` yalnızca kökü kapsıyor; Gradle `android/build/` altına yazıyor ve oradan bir rapor dosyası depoya girmişti. `/android/build/` satırı eklendi.
+- **Proje kopyalanınca dosya izinleri bozulabilir.** Taşımadan sonra 61 dosya 644'ten 755'e dönmüş, hepsi "değişmiş" görünüyordu. İçerik aynıydı; `chmod 644` ile geri alındı. Benzer durumda diff'i commit'lemeden önce `git diff --summary | grep "mode change"` ile bak.
 - `docs/iletisim-yerel.md` (telefon, ikinci e-posta, Forms düzenleme bağlantısı) ve `docs/test.txt` de yok sayılıyor. Testçilere metin gönderirken gerçek değerleri `docs/iletisim-yerel.md`'den al; `docs/test-gorev-metni.md`'deki karşılıkları maskeli.
 - AdMob kimlikleri gizli değil (her APK'dan çıkarılabiliyor), public repoda bulunmaları sorun değil.
 - `gh` CLI yok. Push SSH ile çalışıyor (`~/.ssh/id_ed25519_skorekran`, GitHub'da `ibrahimyasar68`); remote'lar **SSH URL** olmalı, HTTPS kimlik sorar.
@@ -98,6 +153,7 @@ Proje: `~/Desktop/calismalar/yayim/budgetflow` (Flutter, Android; kişisel gelir
 - **1.5.1:** Yedek tekrarlama kurallarını taşımıyordu (veri kaybı düzeltmesi, backup şeması 1→2), sistem çubuğu tema uyumu, geri yükleme onay metni. `docs/surum-notlari-1.5.1.md`.
 - **1.6.0:** AdMob entegrasyonu (adaptive banner + dört kayıtta bir geçiş reklamı), bütçe uyarısı × reklam çakışması düzeltmesi, sayaç saf fonksiyona ayrıldı + kırpıldı, ana ekran `CustomScrollView`'a taşındı (görünen satır 2 → 8). `docs/surum-notlari-1.6.0.md`.
 - **1.6.1:** Android 15+ gezinme çubuğunun Kaydet düğmesini ve liste sonlarını örtmesi düzeltildi, "Uygulamadan Çık" kaldırıldı, Yeni İşlem'de Gider solda ve varsayılan, gerçek cihaz test kimliği. `docs/surum-notlari-1.6.1.md`.
+- **(yayınlanmadı, `ios-platformu-ve-temizlik` dalında):** iOS platformu, ikona "IY Labs" etiketi, Flutter 3.47 için derleme zinciri yükseltmesi, depo temizliği. Sürüm numarası **henüz artırılmadı** — `pubspec.yaml` hâlâ `1.6.1+14`. Play'e gönderilecekse `1.7.0+15` yapılmalı.
 
 ## docs/ altındaki hazır metinler
 
@@ -107,6 +163,7 @@ Proje: `~/Desktop/calismalar/yayim/budgetflow` (Flutter, Android; kişisel gelir
 - `surum-notlari-1.5.0.md`, `surum-notlari-1.5.1.md`, `surum-notlari-1.6.0.md`, `surum-notlari-1.6.1.md` — teknik notlar. AdMob kimlikleri 1.6.0'ın §8'inde.
 - `privacy/index.html` — gizlilik sayfasının proje içindeki kopyası. Değiştirirsen `budgetflow-privacy` reposundakini de güncelle, **birebir aynı kalmalı**.
 - `test-gorev-metni.md`, `geri-bildirim-anketi.md` — testçi belgeleri.
+- `branding/` — ikon üretim kaynakları (`app_icon_ios.png` alfasız iOS kaynağı, `app_icon_source.png` etiketsiz özgün yedek). Uygulamaya **paketlenmez**; ayrıntı yukarıda *Uygulama ikonu*.
 
 ## Fikir havuzu
 
@@ -116,8 +173,9 @@ Proje: `~/Desktop/calismalar/yayim/budgetflow` (Flutter, Android; kişisel gelir
 - Widget testleri (şu an tümü birim testi).
 - Banner'ı ana ekran yerine grafik/ayarlar sekmesine almak — liste alanı kaydırma refaktörüyle rahatladı ama banner hâlâ 50 dp yer kaplıyor.
 - `txSaveCountSinceAd` kullanıcı yedeğine giriyor (`getAllSettings()` hepsini alıyor); zararsız ama ayıklanabilir.
-- Flutter sürümünü yükseltip edge-to-edge deprecated API uyarılarını kapatma.
 - `minifyEnabled true` ile APK boyutunu küçültme (1.6.0 indirme boyutunu 13 → 18 MB'a çıkardı).
+- Derleme zincirini Gradle 9.1 / AGP 9.0.1 / Kotlin 2.3.20'ye çıkarma — şu an sadece uyarı, bir sonraki Flutter güncellemesinde zorunlu olacak.
+- iOS'u App Store'a taşıma (yukarıda *iOS* bölümündeki beş eksik).
 
 ## Arşiv — üretim erişimi başvurusu cevapları
 
