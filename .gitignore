@@ -32,6 +32,8 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+# /build/ yalnızca kökü kapsıyor; Gradle kendi çıktısını buraya yazıyor.
+/android/build/
 
 # Symbolication related
 app.*.symbols
